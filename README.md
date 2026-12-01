@@ -2,7 +2,7 @@
 
 **A production-grade Nmap MCP (Model Context Protocol) server — not a thin wrapper.**
 
-Most Nmap MCP servers pipe `nmap` output straight to an AI as raw text and call it done. NmapMCP parses nmap's XML output into structured JSON, ships 35 purpose-built tools instead of one generic `nmap_scan`, and adds the safety rails a tool that runs arbitrary network scans actually needs.
+Most Nmap MCP servers pipe `nmap` output straight to an AI as raw text and call it done. NmapMCP parses nmap's XML output into structured JSON, ships 47 purpose-built tools instead of one generic `nmap_scan`, and adds the safety rails a tool that runs arbitrary network scans actually needs.
 
 > ⚠️ **Educational use only.** Only scan hosts and networks you own or are explicitly authorized to test. See [Responsible Use](#responsible-use) below.
 
@@ -13,7 +13,7 @@ Most Nmap MCP servers pipe `nmap` output straight to an AI as raw text and call 
 **Structured output, not raw text.**
 nmap's XML output is fully parsed into clean JSON — OS fingerprints, MAC vendor lookups, CPE strings, per-port NSE script results, traceroute hops, uptime — so an AI assistant can reason over fields instead of regex-ing a wall of stdout.
 
-**35 specialized tools, not one generic scan.**
+**47 specialized tools, not one generic scan.**
 Instead of forcing the AI to remember correct NSE script names and flag combos, there's a purpose-built tool per use case: `ssl_scan`, `smb_vuln_scan`, `database_scan`, `dns_enum`, `rdp_scan`, `ftp_scan`, `ssh_audit`, and more — each pre-configured with the right scripts and flags.
 
 **Scan history and diffing.**
@@ -30,7 +30,7 @@ Instead of forcing the AI to remember correct NSE script names and flag combos, 
 `network_inventory` runs a ping sweep first, then only runs service detection against hosts that responded — far more efficient than blindly throwing a service scan at an entire `/24`.
 
 **Human-readable summaries.**
-`get_host_summary` returns a formatted text report (hostname, OS guess, open ports, script highlights, traceroute) designed to be read directly by a person, not just parsed by a model.
+`get_host_summary` returns a formatted text report (hostname, OS guess, open ports, script highlights, traceroute) designed to be read directly by a person, not just parsed by a model. Note that summaries and `get_host_summary`/`diff_scans` only report **open** ports; the raw `hosts[].ports[]` lists include every port with its state (`open`/`closed`/`filtered`).
 
 ---
 
@@ -110,9 +110,24 @@ set NMAP_PATH=C:/PROGRA~1/Nmap/nmap.exe   # Windows
 ### 6. Install dependencies
 
 ```
-uv venv
-uv pip install -e .
+uv sync
 ```
+
+This installs the runtime dependencies (including `mcp` 2.x) and the dev dependencies (`pytest`).
+
+### 6a. Run the tests
+
+```
+.venv/bin/python -m pytest tests/ -q -k "not live"
+```
+
+This runs the offline unit/guardrail suite (175 tests). Live localhost smoke tests are excluded with `-k "not live"`; they require the nmap binary and are in `tests/test_live_localhost.py`:
+
+```
+.venv/bin/python -m pytest tests/test_live_localhost.py -v
+```
+
+> Note: use the `.venv` interpreter (`.venv/bin/python`) as above. Plain `uv run` may resolve the system interpreter, which can have an unrelated `mcp` version.
 
 ### 7. Configure your MCP client
 
@@ -163,7 +178,7 @@ This project is published for **educational and authorized-testing purposes only
 
 Being transparent about where this stands:
 
-- No automated test suite yet
+- Test suite is 175 offline tests plus 7 live localhost smoke tests; live tests are not part of CI and require a working nmap binary
 - Single-file architecture (`main.py`) — works well, but a future split into runner/parser/validator/tools modules would improve maintainability
 - Scan history is in-memory only and does not persist across restarts; no persistent audit log yet
 - No per-target rate limiting (only global parallelism is capped)

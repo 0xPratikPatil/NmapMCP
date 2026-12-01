@@ -62,7 +62,7 @@ def test_is_private_false(addr):
 # (TOCTOU); the guard must not wave it through. Changed 2026-10-11 during
 # the prod-hardening pass (was: treated as private).
 # ---------------------------------------------------------------------------
-def test_is_private_unresolvable_hostname_treated_as_private(monkeypatch):
+def test_is_private_unresolvable_hostname_treated_as_public(monkeypatch):
     """An unresolvable hostname falls back to False (fail-closed)."""
     import socket
     monkeypatch.setattr(socket, "gethostbyname",
@@ -86,3 +86,15 @@ def test_is_private_hostname_resolves_to_public(monkeypatch):
     import socket
     monkeypatch.setattr(socket, "gethostbyname", lambda _: "8.8.8.8")
     assert main._is_private("dns.google") is False
+
+
+# ---------------------------------------------------------------------------
+# Bracketed IPv6 literals must be accepted (nmap and TARGET_RE allow them)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("addr", ["[::1]", "[fd00::dead:beef]"])
+def test_is_private_bracketed_ipv6(addr):
+    assert main._is_private(addr) is True, f"{addr!r} should be private"
+
+
+def test_is_private_bracketed_public_ipv6():
+    assert main._is_private("[2001:4860:4860::8888]") is False
