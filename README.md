@@ -113,7 +113,7 @@ set NMAP_PATH=C:/PROGRA~1/Nmap/nmap.exe   # Windows
 uv sync
 ```
 
-This installs the runtime dependencies (including `mcp`, pinned to `<2`) and the dev dependencies (`pytest`).
+This installs the runtime dependencies (including `mcp` 2.x) and the dev dependencies (`pytest`).
 
 ### 6a. Run the tests
 
@@ -127,7 +127,7 @@ This runs the offline unit/guardrail suite (175 tests). Live localhost smoke tes
 .venv/bin/python -m pytest tests/test_live_localhost.py -v
 ```
 
-> Note: `uv run pytest` resolves to the system interpreter, which may have an incompatible `mcp` version (mcp 2.x removed `mcp.server.fastmcp`). Use the `.venv` interpreter as above.
+> Note: use the `.venv` interpreter (`.venv/bin/python`) as above. Plain `uv run` may resolve the system interpreter, which can have an unrelated `mcp` version.
 
 ### 7. Configure your MCP client
 

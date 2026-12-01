@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 from ipaddress import ip_address, ip_network
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 # ---------------------------------------------------------------------------
 # Nmap binary path  (Windows: use 8.3 short path with forward slashes so
@@ -62,7 +62,7 @@ log = logging.getLogger("nmap-mcp")
 # ---------------------------------------------------------------------------
 # Server bootstrap
 # ---------------------------------------------------------------------------
-mcp = FastMCP("nmap-enhanced")
+mcp = MCPServer("nmap-enhanced")
 
 # ---------------------------------------------------------------------------
 # Concurrency guard
