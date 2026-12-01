@@ -256,3 +256,33 @@ def test_all_expected_keys_present():
     assert len(hosts) == 1
     missing = EXPECTED_HOST_KEYS - hosts[0].keys()
     assert missing == set(), f"Missing keys: {missing}"
+
+
+# ---------------------------------------------------------------------------
+# Host with zero ports must still be returned and counted as up.
+# This is the exact scenario that broke ping_sweep/quick_scan when --open was
+# passed: nmap omits the <host> element entirely. Without --open, nmap writes
+# the host with zero/closed ports, and the parser must keep it.
+# ---------------------------------------------------------------------------
+def test_host_with_zero_ports_is_counted_up():
+    xml = """\
+    <?xml version="1.0"?>
+    <nmaprun>
+      <host>
+        <status state="up" reason="echo-reply"/>
+        <address addr="192.168.1.1" addrtype="ipv4"/>
+        <hostnames/>
+        <ports/>
+      </host>
+    </nmaprun>
+    """
+    hosts = _parse(xml)
+    assert len(hosts) == 1
+    assert hosts[0]["status"] == "up"
+    assert hosts[0]["ip"] == "192.168.1.1"
+    assert hosts[0]["ports"] == []
+
+    summary = main._summarise(hosts)
+    assert summary["total_hosts"] == 1
+    assert summary["hosts_up"] == 1
+    assert summary["open_ports"] == 0

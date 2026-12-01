@@ -5,5 +5,11 @@ description = "NmapMCP  is a robust integration of the Nmap scanning tool with t
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "mcp[cli]>=1.6.0",
+    # mcp 2.x removed the mcp.server.fastmcp module main.py imports; pin to 1.x.
+    "mcp[cli]>=1.6.0,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
 ]
